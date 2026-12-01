@@ -2,6 +2,41 @@
 "preprints": [],
     "publications": [
       {
+      "title": "Is Persona Generalization Predictable?",
+      "url": "https://arxiv.org/abs/2611.12864",
+      "authors": [
+        "Olina Mukherjee",
+        "Arnav Goel",
+        "Aditi Raghunathan",
+        "Jacob Mitchell Springer"
+      ],
+      "venue": "arXiv",
+      "awards": [],
+      "year": "2026",
+      "code": "",
+      "enabled": true,
+      "abstract": ""
+      },
+
+      {
+      "title": "Regularization Amplifies Subliminal Learning",
+      "url": "https://arxiv.org/abs/2611.10397",
+      "authors": [
+        "Lawrence Feng",
+        "Jacob Mitchell Springer",
+        "Gaurav R. Ghosal",
+        "Ziqian Zhong",
+        "Aditi Raghunathan"
+      ],
+      "venue": "arXiv",
+      "awards": [],
+      "year": "2026",
+      "code": "",
+      "enabled": true,
+      "abstract": ""
+      },
+
+      {
       "title": "Off-Policy Merging Beats On-Policy Self-Distillation for Continual Learning",
       "url": "https://arxiv.org/abs/2610.05872",
       "authors": [
@@ -40,11 +75,12 @@
       },
 
       {
-      "title": "Pretraining Data Scale Reverses the AdamW–Muon Fine-Tuning Gap",
-      "url": "https://openreview.net/forum?id=INti5Xsbsq",
+      "title": "Pretraining Data Scale Reverses the Muon-AdamW Fine-Tuning Gap",
+      "url": "https://arxiv.org/abs/2611.03633",
       "authors": [
         "Catherine Li",
         "Jingchu Gai",
+        "Andrej Risteski",
         "Jacob Mitchell Springer",
         "Aditi Raghunathan"
       ],
