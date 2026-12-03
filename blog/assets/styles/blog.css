@@ -436,3 +436,78 @@ pre code.hljs {
     padding: 20px 1rem 80px;
   }
 }
+
+/* Cross-posts: set cross_posted_on (list of name/url) in front matter */
+.xpost-note {
+  font-size: 15px;
+  color: #555;
+  font-style: italic;
+  margin: 0 0 10px;
+}
+
+.xpost-note a {
+  color: var(--primary);
+  text-decoration: none;
+}
+
+/* Collapsible sections */
+.post-content details {
+  border: 1px solid #e5e5e5;
+  border-radius: 6px;
+  padding: 4px 16px;
+  margin: 20px 0;
+}
+
+.post-content details > summary {
+  cursor: pointer;
+  font-weight: 600;
+  padding: 8px 0;
+  color: #222;
+}
+
+.post-content details[open] > summary {
+  border-bottom: 1px solid #eee;
+  margin-bottom: 8px;
+}
+
+/* Embedded interactive figures (sized by assets/scripts/post-widgets.js) */
+.post-content .post-widget-wrap {
+  margin: 30px 0 10px;
+}
+
+.post-content iframe.post-widget {
+  display: block;
+  width: 100%;
+  height: 420px;
+  border: 0;
+}
+
+/* Verbatim prompt text */
+.post-content pre.prompt-text {
+  text-align: left;
+  font-size: 12.5px;
+  line-height: 1.45;
+  max-height: 480px;
+  overflow-y: auto;
+}
+
+.post-content table {
+  display: block;
+  overflow-x: auto;
+  border-collapse: collapse;
+  font-size: 15px;
+  line-height: 1.4;
+  margin: 20px 0;
+}
+
+.post-content th,
+.post-content td {
+  border: 1px solid #e5e5e5;
+  padding: 6px 10px;
+  text-align: left;
+  vertical-align: top;
+}
+
+.post-content th {
+  background: #fafafa;
+}

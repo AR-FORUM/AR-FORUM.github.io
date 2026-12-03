@@ -3,7 +3,7 @@ layout: post
 title:  "Weights could be helpful for interpretation"
 date:   2025-10-17 0:00:00 +0000
 categories: research interpretability
-tldr: "We demonstrate how analyzing weight differences between pre- and post-fine-tuned models can detect backdoors and suspicious behavior without needing trigger examples."
+excerpt: "We demonstrate how analyzing weight differences between pre- and post-fine-tuned models can detect backdoors and suspicious behavior without needing trigger examples."
 author: "Ziqian Zhong"
 ---
 

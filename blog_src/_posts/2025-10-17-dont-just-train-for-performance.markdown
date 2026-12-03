@@ -3,7 +3,7 @@ layout: post
 title: "Don't (Just) Train For Performance"
 date: 2025-10-21 0:00:00 +0000
 categories: research training adaptability
-tldr: "Extended pre-training improves base model performance but can hurt adaptability—the ability to fine-tune effectively while retaining capabilities. This calls for research explore methods to explicitly pre-train for adaptability."
+excerpt: "Extended pre-training improves base model performance but can hurt adaptability—the ability to fine-tune effectively while retaining capabilities. This calls for research explore methods to explicitly pre-train for adaptability."
 author: "Jacob Mitchell Springer"
 ---
 

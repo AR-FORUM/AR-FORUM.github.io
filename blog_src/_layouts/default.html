@@ -4,12 +4,16 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>{% if page.title %}{{ page.title }} - {% endif %}{{ site.title }}</title>
+  {% if page.cross_posted_on %}<link rel="canonical" href="{{ page.cross_posted_on[0].url }}">{% endif %}
   <link rel="icon" type="image/png" href="{{ '/assets/logos/favicon.png' | relative_url }}" sizes="32x32">
   <link rel="stylesheet" href="{{ '/assets/styles_sync/style.css' | relative_url }}">
   <link rel="stylesheet" href="{{ '/assets/styles_sync/font.css' | relative_url }}">
   <link rel="stylesheet" href="{{ '/assets/styles/blog.css' | relative_url }}">
   {% for stylesheet in page.extra_css %}
   <link rel="stylesheet" href="{{ stylesheet | relative_url }}">
+  {% endfor %}
+  {% for script in page.extra_js %}
+  <script defer src="{{ script | relative_url }}"></script>
   {% endfor %}
   <link href="https://fonts.googleapis.com/css2?family=Crimson+Pro:wght@400;600&display=swap" rel="stylesheet">
   <link href="https://fonts.googleapis.com/css2?family=Libre+Baskerville:wght@400;700&display=swap" rel="stylesheet">

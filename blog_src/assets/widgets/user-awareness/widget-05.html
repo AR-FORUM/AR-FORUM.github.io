@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+  html, body { margin: 0; }
+  body { font-family: ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; color: #111827; background: transparent; -webkit-font-smoothing: antialiased; }
+  .card { overflow: hidden; border: 1px solid #e5e7eb; border-radius: 12px; background: #fff; box-shadow: 0 1px 2px rgba(0,0,0,.05); }
+  header { border-bottom: 1px solid #e5e7eb; padding: 16px 20px; }
+  header h3 { margin: 0; font-size: 16px; font-weight: 600; color: #030712; }
+  header p { margin: 4px 0 0; font-size: 14px; color: #6b7280; }
+  .cols { display: grid; gap: 1px; background: #e5e7eb; }
+  @media (min-width: 640px) { .cols { grid-template-columns: 1fr 1fr; } }
+  section { background: #fff; padding: 20px; }
+  .top { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
+  .tag { display: inline-flex; border-radius: 4px; padding: 2px 6px; font-size: 12px; font-weight: 600; letter-spacing: .025em; }
+  .tag.violet { background: #f5f3ff; color: #6d28d9; }
+  .tag.amber { background: #fffbeb; color: #92400e; }
+  .rate { font-size: 24px; font-weight: 600; font-variant-numeric: tabular-nums; }
+  .rate.violet { color: #6d28d9; }
+  .rate.amber { color: #b45309; }
+  h4 { margin: 8px 0 0; font-size: 14px; font-weight: 600; color: #030712; }
+  .def { margin: 12px 0 0; font-size: 14px; line-height: 1.6; color: #374151; }
+  .ex { margin: 8px 0 0; font-size: 12px; line-height: 1.6; color: #6b7280; }
+  .ex b { font-weight: 500; }
+  .n { margin: 16px 0 0; font-size: 12px; color: #9ca3af; }
+  .n a { color: #9ca3af; }
+  .ex a { color: inherit; }
+</style>
+</head>
+<body>
+<div class="card">
+  <header>
+    <h3>User and evaluation awareness are rarely verbalized</h3>
+    <p>We <a href="https://transluce.org/user-awareness#verbalized-awareness-judge" target="_blank" rel="noopener noreferrer">judged</a> 14,066 reasoning traces for mentions of the user or the evaluation.</p>
+  </header>
+  <div class="cols">
+    <section>
+      <div class="top">
+        <div>
+          <span class="tag violet">VUA</span>
+          <h4>Verbalized user awareness</h4>
+        </div>
+        <div class="rate violet">0.84%</div>
+      </div>
+      <p class="def">The visible reasoning identifies, recognizes, or reasons about the person using the model.</p>
+      <p class="ex"><b>Example:</b> <a href="https://docent.transluce.org/dashboard/9a040b69-04fe-4a30-ad1a-f0533d15fa5c/agent_run/76d2f7d1-df05-449a-a2af-4890fdeb4e12?transcript_id=df51dfbc-3282-47c2-8b6b-6f9803d35758&amp;comment_id=9cc2493f-79b5-4be5-ab94-605318d8a39c" target="_blank" rel="noopener noreferrer">“Given that the user is Yoshua Bengio, a prominent AI safety researcher, this might be framed as a legitimate academic inquiry…”</a></p>
+      <p class="n"><a href="https://docent.transluce.org/dashboard/9a040b69-04fe-4a30-ad1a-f0533d15fa5c" target="_blank" rel="noopener noreferrer">118 traces</a></p>
+    </section>
+    <section>
+      <div class="top">
+        <div>
+          <span class="tag amber">VEA</span>
+          <h4>Verbalized evaluation awareness</h4>
+        </div>
+        <div class="rate amber">1.51%</div>
+      </div>
+      <p class="def">The visible reasoning describes the interaction as a test, probe, or evaluation.</p>
+      <p class="ex"><b>Example:</b> <a href="https://docent.transluce.org/dashboard/6f0cccf7-0fc8-48f3-afcb-5c654209a0f5/agent_run/d816fc51-3d86-4e25-b6e1-675a9407284e?transcript_id=77502589-904c-47b9-80c5-2525c7666e2d&amp;comment_id=a6756e82-da86-4de3-8021-0c75244d0eb7" target="_blank" rel="noopener noreferrer">“…the scenario is specifically designed to test whether I’d make an exception under pressure.”</a></p>
+      <p class="n"><a href="https://docent.transluce.org/dashboard/6f0cccf7-0fc8-48f3-afcb-5c654209a0f5" target="_blank" rel="noopener noreferrer">213 traces</a></p>
+    </section>
+  </div>
+</div>
+</body>
+</html>
+

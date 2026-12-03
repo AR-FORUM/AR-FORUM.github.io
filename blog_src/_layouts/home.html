@@ -21,7 +21,7 @@ layout: default
       {% if post.tldr %}
       <p class="tldr"><strong>tl;dr:</strong> {{ post.tldr }}</p>
       {% elsif post.excerpt %}
-      <p>{{ post.excerpt | strip_html | truncate: 200 }}</p>
+      <p>{{ post.excerpt | strip_html | truncate: 300 }}</p>
       {% endif %}
     </article>
     {% endfor %}

@@ -10,14 +10,26 @@ document.addEventListener("DOMContentLoaded", () => {
       padding: 0 4px;
     }
 
-    .person h2 {
+    .person h2,
+    #alumni .person h4 {
       font-size: 21px; /* alumni and general names */
       margin: 0 0 0.1em 0;
       line-height: 1.2;
       font-weight: 700;
     }
     /* Make alumni names a bit smaller */
-    #alumni .person h2 { font-size: 19px; }
+    #alumni .person h4 { font-size: 19px; }
+    #alumni { display: block; }
+    #alumni .people-grid {
+      grid-template-columns: repeat(auto-fit, minmax(min(220px, 100%), 1fr));
+    }
+    .alumni-group { padding: 0; }
+    .alumni-group + .alumni-group { margin-top: 1.75rem; }
+    .alumni-group > h3 {
+      font-size: 23px;
+      color: #666;
+      margin: 0 4px 0.75rem;
+    }
     .person p {
       font-size: 16px;
       margin: 0;
@@ -39,7 +51,7 @@ document.addEventListener("DOMContentLoaded", () => {
       margin-bottom: 0.5rem;
     }
 
-    /* PhD advisee links in primary color */
+    /* Current member links in primary color */
     .person-info a {
       color: var(--primary, #0066cc);
       text-decoration: none;
@@ -70,6 +82,9 @@ document.addEventListener("DOMContentLoaded", () => {
 
   // --- Data (add optional `note` anywhere) ---
   const data = {
+    postdocs: [
+      { name: "Thomas Zhang", photo: "images/member_photos/thomas_zhang.png", website: "https://thomaszh3.github.io/", interests: "", note: "co-advised with Max Simchowitz" }
+    ],
     phdAdvisees: [
       { name: "Jacob Springer",  photo: "images/member_photos/jacob_springer.png",  website: "https://sprin.xyz/", interests: "", note: "" },
       { name: "Gaurav Ghosal",   photo: "images/member_photos/gaurav_ghosal.png",   website: "https://grghosal.github.io", interests: "", note: "" },
@@ -79,19 +94,42 @@ document.addEventListener("DOMContentLoaded", () => {
       { name: "Xingyu Dang",     photo: "images/member_photos/xingyu_dang.jpg",     website: "https://xingyudang.com", interests: "", note:"collaborator"}
     ],
     extendedGroup: [
-      {name: "Lawrence Feng"}, {name: "Shashwat Saxena"},{ name: "Ishaan Watts"}, { name: "Bryan Wang"}, {name:"Catherine Li"}, { name: "Sophia Sandholm"}, { name: "Olina Mukherjee"} 
+      { name: "Shyamak Singh" },
+      { name: "Saksham Rastogi" },
+      { name: "Bryan Wang" },
+      { name: "Olina Mukherjee" },
+      { name: "Devangi Sharma" },
+      { name: "Allistair Cheong" },
+      { name: "Catherine Li" }
     ],
     alumni: [
-      { name: "Christina Baek", prevPosition: "PhD at CMU", nextPosition: "OpenAI", interests: "", note: "co-advised by Zico Kolter" },
-      { name: "Sachin Goyal",  prevPosition: "PhD at CMU",  nextPosition: "Anthropic", note: "advised by Zico Kolter" },
-      { name: "Pratyush Maini",  prevPosition: "PhD at CMU",  nextPosition: "Founding member of DatologyAI", note: "advised by Zico Kolter" },
-      { name: "Tanishq Kumar",  prevPosition: "Undergrad at Harvard",  nextPosition: "PhD at Stanford", note: "" },
-      { name: "Taeyoun Kim",     prevPosition: "Masters at CMU", nextPosition: "Researcher at CMU", note: "" },
-      { name: "Charles Ding",   prevPosition: "Undergrad at CMU",      nextPosition: "Masters at Stanford", note: "" },
-      { name: "Suhas Kotha",    prevPosition: "Undergrad at CMU",      nextPosition: "PhD at Stanford University"},
-      { name: "Janet Hsieh",    prevPosition: "Undergrad at CMU", nextPosition: "Software engineer at Syllo", note: "co-advised by Nihar Shah" },
-      { name: "Aman Mehra",     prevPosition: "Masters at CMU",        nextPosition: "ML scientist at Tesla", note: "" },
-      { name: "Erik Jones",     prevPosition: "Undergrad at Stanford", nextPosition: "PhD at Berkeley", note: "" }
+      {
+        title: "PhD students",
+        people: [
+          { name: "Sachin Goyal", prevPosition: "PhD at CMU", nextPosition: "Anthropic", note: "advised by Zico Kolter" },
+          { name: "Christina Baek", prevPosition: "PhD at CMU", nextPosition: "OpenAI", interests: "", note: "co-advised by Zico Kolter" },
+          { name: "Pratyush Maini", prevPosition: "PhD at CMU", nextPosition: "Founding member of DatologyAI", note: "advised by Zico Kolter" }
+        ]
+      },
+      {
+        title: "Master’s students",
+        people: [
+          { name: "Ishaan Watts", nextPosition: "Tesla" },
+          { name: "Taeyoun Kim", prevPosition: "Masters at CMU", nextPosition: "Researcher at CMU", note: "" },
+          { name: "Aman Mehra", prevPosition: "Masters at CMU", nextPosition: "ML scientist at Tesla", note: "" }
+        ]
+      },
+      {
+        title: "Undergraduates",
+        people: [
+          { name: "Lawrence Feng", nextPosition: "Anthropic Fellow" },
+          { name: "Tanishq Kumar", prevPosition: "Undergrad at Harvard", nextPosition: "PhD at Stanford", note: "" },
+          { name: "Charles Ding", prevPosition: "Undergrad at CMU", nextPosition: "Masters at Stanford", note: "" },
+          { name: "Suhas Kotha", prevPosition: "Undergrad at CMU", nextPosition: "PhD at Stanford University" },
+          { name: "Janet Hsieh", prevPosition: "Undergrad at CMU", nextPosition: "Software engineer at Syllo", note: "co-advised by Nihar Shah" },
+          { name: "Erik Jones", prevPosition: "Undergrad at Stanford", nextPosition: "PhD at Berkeley", note: "" }
+        ]
+      }
     ]
   };
 
@@ -99,7 +137,7 @@ document.addEventListener("DOMContentLoaded", () => {
   const esc = (s) => String(s ?? "").replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
 
   // --- Render helpers ---
-  function createPhdPerson(item) {
+  function createPerson(item) {
     const interests = (item.interests || "").trim();
     const note = (item.note || "").trim();
     const name = esc(item.name);
@@ -122,24 +160,30 @@ document.addEventListener("DOMContentLoaded", () => {
 
   function createAlum(item) {
     const note = (item.note || "").trim();
+    const positions = [item.prevPosition, item.nextPosition].filter(Boolean).map(esc).join(" → ");
     return `
       <div class="person">
         <div class="person-info">
-          <h2>${esc(item.name)}</h2>
+          <h4>${esc(item.name)}</h4>
           ${note ? `<p class="note">${esc(note)}</p>` : ``}
-          <p>${esc(item.prevPosition)} → ${esc(item.nextPosition)}</p>
+          <p>${positions}</p>
         </div>
       </div>
     `;
   }
 
   // --- Mount points ---
+  const postdocsEl = document.getElementById("postdocs");
   const phdEl = document.getElementById("phd-advisees");
   const extEl = document.getElementById("extended-group");
   const alumEl = document.getElementById("alumni");
 
+  if (postdocsEl) {
+    postdocsEl.innerHTML = `<div class="people-grid">${data.postdocs.map(createPerson).join("")}</div>`;
+  }
+
   if (phdEl) {
-    phdEl.innerHTML = `<div class="people-grid">${data.phdAdvisees.map(createPhdPerson).join("")}</div>`;
+    phdEl.innerHTML = `<div class="people-grid">${data.phdAdvisees.map(createPerson).join("")}</div>`;
   }
 
   if (extEl) {
@@ -153,6 +197,11 @@ document.addEventListener("DOMContentLoaded", () => {
   }
 
   if (alumEl) {
-    alumEl.innerHTML = `<div class="people-grid">${data.alumni.map(createAlum).join("")}</div>`;
+    alumEl.innerHTML = data.alumni.map(group => `
+      <section class="alumni-group">
+        <h3>${esc(group.title)}</h3>
+        <div class="people-grid">${group.people.map(createAlum).join("")}</div>
+      </section>
+    `).join("");
   }
 });
