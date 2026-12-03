@@ -337,6 +337,7 @@ section {
 }
 
 /* People page adjustments */
+#postdocs .person-image,
 #phd-advisees .person-image {
   width: 99px;   /* 10% smaller than 110px */
   height: 99px;

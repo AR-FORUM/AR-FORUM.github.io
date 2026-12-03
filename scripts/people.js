@@ -39,7 +39,7 @@ document.addEventListener("DOMContentLoaded", () => {
       margin-bottom: 0.5rem;
     }
 
-    /* PhD advisee links in primary color */
+    /* Current member links in primary color */
     .person-info a {
       color: var(--primary, #0066cc);
       text-decoration: none;
@@ -70,6 +70,9 @@ document.addEventListener("DOMContentLoaded", () => {
 
   // --- Data (add optional `note` anywhere) ---
   const data = {
+    postdocs: [
+      { name: "Thomas Zhang", photo: "images/member_photos/thomas_zhang.png", website: "https://thomaszh3.github.io/", interests: "", note: "co-advised with Max Simchowitz" }
+    ],
     phdAdvisees: [
       { name: "Jacob Springer",  photo: "images/member_photos/jacob_springer.png",  website: "https://sprin.xyz/", interests: "", note: "" },
       { name: "Gaurav Ghosal",   photo: "images/member_photos/gaurav_ghosal.png",   website: "https://grghosal.github.io", interests: "", note: "" },
@@ -99,7 +102,7 @@ document.addEventListener("DOMContentLoaded", () => {
   const esc = (s) => String(s ?? "").replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
 
   // --- Render helpers ---
-  function createPhdPerson(item) {
+  function createPerson(item) {
     const interests = (item.interests || "").trim();
     const note = (item.note || "").trim();
     const name = esc(item.name);
@@ -134,12 +137,17 @@ document.addEventListener("DOMContentLoaded", () => {
   }
 
   // --- Mount points ---
+  const postdocsEl = document.getElementById("postdocs");
   const phdEl = document.getElementById("phd-advisees");
   const extEl = document.getElementById("extended-group");
   const alumEl = document.getElementById("alumni");
 
+  if (postdocsEl) {
+    postdocsEl.innerHTML = `<div class="people-grid">${data.postdocs.map(createPerson).join("")}</div>`;
+  }
+
   if (phdEl) {
-    phdEl.innerHTML = `<div class="people-grid">${data.phdAdvisees.map(createPhdPerson).join("")}</div>`;
+    phdEl.innerHTML = `<div class="people-grid">${data.phdAdvisees.map(createPerson).join("")}</div>`;
   }
 
   if (extEl) {
