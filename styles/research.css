@@ -1,0 +1,84 @@
+.research-content {
+  max-width: 800px;
+  padding: 24px 1rem 48px;
+  color: #252b36;
+}
+
+.research-content h1 {
+  margin: 0 0 1rem;
+  font-size: 2rem;
+  font-weight: 600;
+}
+
+.research-content h2 {
+  margin: 1.5rem 0 0.75rem;
+  font-size: 1.5rem;
+  font-weight: 600;
+}
+
+.research-content p,
+.research-directions {
+  font-size: 1.125rem;
+  font-weight: 400;
+  line-height: 1.6;
+}
+
+.research-statement {
+  margin: 0 0 1.5rem;
+}
+
+.research-highlight {
+  margin: 1.5rem 0 2rem;
+  padding: 18px 20px;
+  border-left: 4px solid var(--highlight);
+  border-radius: 4px;
+  background: #fff6eb;
+}
+
+.research-highlight-label {
+  display: block;
+  margin-bottom: 0.5rem;
+  font-size: 0.875rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.research-highlight-label,
+.research-highlight strong {
+  color: #9b3b00;
+}
+
+.research-highlight p,
+.research-directions p {
+  margin: 0;
+}
+
+.research-directions {
+  margin: 0 0 1.5rem;
+  padding-left: 1.5rem;
+}
+
+.research-directions li {
+  margin-bottom: 1rem;
+  padding-left: 0.25rem;
+}
+
+.research-directions li::marker {
+  font-weight: 700;
+}
+
+.research-content a {
+  color: var(--primary);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.research-content a:hover {
+  color: var(--primary-hover);
+}
+
+.research-content a:focus-visible {
+  outline: 2px solid var(--primary);
+  outline-offset: 4px;
+}

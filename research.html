@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Research at Aditi Raghunathan's lab at CMU: the science of learning, controllability by design, AI safety, and continual learning.">
+  <title>Research | A|Raghunathan Lab</title>
+  <link rel="icon" type="image/png" href="/assets/logos/favicon.png" sizes="32x32">
+  <link rel="stylesheet" href="styles/style.css">
+  <link rel="stylesheet" href="styles/research.css">
+  <link href="https://fonts.googleapis.com/css2?family=EB+Garamond:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+</head>
+<body>
+  <div id="header-placeholder"></div>
+  <script src="scripts/header.js"></script>
+
+  <main>
+    <section id="research" class="research-content" aria-labelledby="research-heading">
+      <h1 id="research-heading">Research</h1>
+      <p class="research-statement">We advance the <strong>science of learning</strong> by uncovering blind spots in how AI models are trained. We study how choices in data, architecture, and optimization give rise to undesirable behavior, and use this understanding to develop better design principles.</p>
+
+      <div class="research-highlight">
+        <span class="research-highlight-label">Recent</span>
+        <p>We are especially excited about <strong>controllability by design</strong>: training models to preserve <strong>safety</strong> across changing contexts and downstream updates, while enabling <strong>continual learning</strong> without forgetting.</p>
+      </div>
+
+      <h2>Recent directions</h2>
+      <ol class="research-directions">
+        <li>
+          <p><strong>Natively unlearnable language models (<a href="https://arxiv.org/abs/2606.13873">NULLs</a>).</strong> Unlearning that <em>actually</em> works. Sparse sink neurons isolate source-specific facts from general knowledge, enabling gradient-free removal that closely matches oracle retraining.</p>
+        </li>
+        <li>
+          <p><strong>Pre-training for post-training.</strong> Minimizing pre-training loss can trigger <a href="https://arxiv.org/abs/2503.19206">catastrophic overtraining</a> and downstream brittleness; better optimization (<a href="https://arxiv.org/abs/2605.02105">SAM</a>, <a href="https://arxiv.org/abs/2611.03633">AdamW vs. Muon</a>) preserves adaptability for stronger post-trained models.</p>
+        </li>
+        <li>
+          <p><strong>Continual learning without forgetting (<a href="https://arxiv.org/pdf/2610.05872">Grafting</a>).</strong> Off-policy learning <em>can</em> beat on-policy self-distillation by learning updates on an earlier, more adaptable donor checkpoint and transplanting them via regularized merging.</p>
+        </li>
+        <li>
+          <p><strong>Safety frameworks.</strong> We surface hidden risks: reward hacking (<a href="https://arxiv.org/abs/2510.20270">ImpossibleBench</a>), unacknowledged <a href="https://transluce.org/user-awareness">user awareness</a>, and unusual trajectories for human review (<a href="https://arxiv.org/abs/2604.11072">Hodoscope</a>). We also develop training methods to disentangle reward hacking from true capability.</p>
+        </li>
+        <li>
+          <p><strong>Creativity and exploration.</strong> Next-token myopia and temperature sampling can limit creativity (<a href="https://arxiv.org/abs/2504.15266">Roll the Dice</a>); we improve exploration and reasoning through <a href="https://arxiv.org/abs/2512.01127">mode conditioning</a> and <a href="https://arxiv.org/abs/2605.30290">self-verification</a>.</p>
+        </li>
+      </ol>
+
+      <p>See our <a href="publications.html">full publication list</a> and <a href="/blog/">lab blog</a> for more.</p>
+    </section>
+  </main>
+</body>
+</html>
