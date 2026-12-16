@@ -9,7 +9,7 @@ excerpt: "Models that see facts change during training learn which facts stay co
 
 *This post is based on our paper, [What Does a Model Learn from a Changing World?](https://arxiv.org/abs/2612.10737)*
 
-When people learn that a fact has changed, they have common sense about how the change affects other facts. If a new president takes office, we expect a new cabinet, most likely drawn from the president’s party, but the country’s capital to stay the same. This sense comes from experiencing change in the past, and it controls how we update our other beliefs when facts change in the future. Language models can also observe how facts changed in the past, since their training data includes documents written at different times. Different versions of a fact often sit in separate documents, so a model can only see a change by connecting them. Do language models pick up the same common sense?
+When people learn that a fact has changed, they have common sense about how the change affects other facts. If a new president takes office, we expect a new cabinet, most likely drawn from the president’s party, but the country’s capital to stay the same. This sense comes from experiencing change in the past, and it controls how we update our other beliefs when facts change in the future. Language models can also observe how facts changed in the past, since their training data includes documents written at different times. Different versions of a fact often sit in separate documents, so a model can only see a change by connecting them. Do language models pick up the same common sense by observing change?
 
 This common sense reflects regularities in how facts change over time, such as *persistence*, where a fact like the capital never changes, and *co-movement*, where facts like the president and their cabinet change together. We call a network’s version of this common sense its *factual world model*: the regularities it respects during future updates. A network whose factual world model captures how facts actually change is easier to keep up to date: it can carry updates over to facts that change together and leave the facts that never change intact.
 
@@ -31,9 +31,9 @@ Studying this in a real language model is hard, because we don’t know which ch
 We train transformers on time-varying knowledge graphs that have these regularities. Each fact is presented in its own context and *time-stamped*; otherwise, facts that change over time would be irreducible noise. We additionally study two ways a model might observe changing facts:
 
 - **Shuffled:** Facts from all points in history are randomly shuffled together and seen by the model in a random order. This is how facts would typically be seen during pre-training.
-- **Ordered:** Versions of facts are observed in a chronological order. This is how people generally observe change.
+- **Ordered:** Versions of facts are encountered in chronological order. This is how people generally observe change.
 
-As a baseline, we also train a **Snapshot** model only on the facts from the most recent time step, so it never sees a fact change. Since Snapshot knows the same current facts as the other two models and later receives the same knowledge updates, comparing against it isolates the effect of seeing facts change.
+As a baseline, we also train a **Snapshot** model only on the facts from the most recent time period, so it never sees a fact change. Since Snapshot knows the same current facts as the other two models and later receives the same knowledge updates, comparing against it isolates the effect of seeing facts change.
 
 ## Do Models Learn *Anything* from Seeing Change?
 
@@ -44,25 +44,25 @@ Pretraining on documents from across time gives models the *opportunity* to lear
 
 <figure id="figure-1">
   <img src="{{ '/assets/images/changing-world/fig1-stability-update-speed.png' | relative_url }}" width="1400" height="592" alt="Two bar charts comparing Ordered, Shuffle and Snapshot. (a) Stability, constant facts kept: about 0.96 for Ordered and Shuffle, about 0.68 for Snapshot. (b) Update speed, update steps: 30 for Ordered, 10 for Shuffle, about 110 for Snapshot.">
-  <figcaption><strong>Figure 1:</strong> <em>(a) Stability: the share of constant facts kept after an update. (b) Update speed: the steps needed to learn a new time step’s facts. Ordered and Shuffle saw facts from several time steps; Snapshot saw a single one.</em></figcaption>
+  <figcaption><strong>Figure 1:</strong> <em>(a) Stability: the share of constant facts kept after an update. (b) Update speed: the steps needed to learn a new time period’s facts. Ordered and Shuffle saw facts from several time periods; Snapshot saw a single one.</em></figcaption>
 </figure>
 
 We first find that models learn **persistence** by observing change. A model that has learned that a fact never changes should preserve it through future updates. Models exposed to facts across multiple time periods retain nearly all of their constant facts after an update ([Figure 1 (a)](#figure-1)). Snapshot, our baseline, cannot learn persistence because it never sees a fact change, and it retains significantly fewer. The order in which models see the facts doesn’t seem to matter for this, since Ordered and Shuffle retain constant facts equally well.
 
-Update speed provides further evidence that models learn from observing change. Models exposed to facts across multiple time periods learn an update to the next time period in far fewer steps than Snapshot ([Figure 1 (b)](#figure-1)), and they learn an update with random new answers much more slowly. This suggests that seeing facts change teaches a model what kinds of updates to expect, rather than simply making it easier to update.
+Update speed provides further evidence that models learn from observing change. Models exposed to facts across multiple time periods learn an update to the next time period in far fewer steps than Snapshot ([Figure 1 (b)](#figure-1)), and they learn an update with random new answers much more slowly. This suggests that seeing facts change teaches a model what kinds of updates to expect, rather than simply making it generically easier to update.
 
 ## Data Order Shapes the Factual World Model
 
-We saw earlier that whether models learn **persistence** seems to depend only on exposure to the history. What about co-movement and succession? Interestingly, we find that how a model sees facts controls how it learns these dynamics.
+We saw earlier that whether models learn **persistence** seems to depend only on exposure to the history. What about co-movement and succession? Interestingly, we find that how a model sees the history controls how it learns these dynamics.
 
 <figure id="figure-2">
   <img src="{{ '/assets/images/changing-world/fig2-speed-by-target-coupling.png' | relative_url }}" width="1390" height="625" alt="(a) Bar chart of update steps for next-year and year-after targets: Ordered 30 versus 90, Shuffle 10 versus 10, Snapshot about 110 for both. (b) Line chart of untrained facts moved against the fraction of changing facts updated, from 0 to 0.75: Shuffle rises to about 0.8, Ordered to about 0.4 and Snapshot to about 0.2, against a chance level near 0.1.">
   <figcaption><strong>Figure 2:</strong> <em>(a) Update speed by target: steps to learn next year’s facts versus the year after’s. Ordered slows from 30 to 90 steps when the update skips a year; Shuffle does not. (b) Update coupling: Shuffle carries an update to far more untrained facts.</em></figcaption>
 </figure>
 
-In [Figure 2 (a)](#figure-2), we see that a model presented with facts changing in chronological order preferentially learns the next step update quickly, but slows down if we try to skip a year. Interestingly, a model that sees facts shuffled together learns both time-step facts equally quickly.
+In [Figure 2 (a)](#figure-2), we see that a model presented with facts changing in chronological order preferentially learns the update to the next time period quickly, but slows down if we try to skip a year. Interestingly, a model that sees facts shuffled together learns both time-period facts equally quickly.
 
-Co-movement, on the other hand, displays a different trend. A model that sees time periods shuffled together learns to *generalize edits* across facts that have historically moved together significantly more than a model that sees one time-step at a time ([Figure 2 (b)](#figure-2)).
+Co-movement, on the other hand, displays a different trend. A model that sees time periods shuffled together learns to *generalize edits* across facts that have historically moved together significantly more than a model that sees one time period at a time ([Figure 2 (b)](#figure-2)).
 
 <figure id="figure-3">
   <picture>
@@ -79,9 +79,9 @@ Our results therefore suggest that models learn different implementations of the
 
 Both represent different ways of organizing the same history: an ordered model expects each fact to advance one step at a time, while a shuffled model expects facts that have moved together to keep moving together.
 
-## Storage Reveals the Factual World Model
+## Two Ways to Store Changing Facts
 
-We just discovered that models can learn different factual world models, from the same facts, depending primarily on the order in which they observe the changing facts. Next we examine what changes internally in the model to produce these differences.
+We just discovered that models can learn different factual world models, from the same facts, depending on the order in which they observe the changing facts. Next we examine what changes internally in the model to produce these differences.
 
 <figure id="figure-4">
   <img src="{{ '/assets/images/changing-world/fig4-ring-and-coupling.png' | relative_url }}" width="1667" height="493" alt="Four panels. Readout ring: (a) the Ordered model's answer embeddings form a clean ring ordered by position, NN Adj 1.00; (b) the Shuffle model's collapse into a tangled shape, NN Adj 0.18. Update coupling, cosine similarity matrices of fact query representations: (c) Ordered is faint and unstructured, in 0.03 and out 0.01; (d) Shuffle shows strong blocks along the diagonal, in 0.13 and out 0.02.">
@@ -118,11 +118,11 @@ Ordered and Shuffle see exactly the same evidence of change, yet they learn diff
 Consistent with this, we observe that Shuffle learns in a lower-rank regime than Ordered ([Figure 5 (a)](#figure-5)), suggesting it maintains less individualized representations throughout training. Its gradient updates tell the same story: early on, while the shifting facts are still unlearned, the rank of Shuffle’s updates drops, and it stays below Ordered’s throughout ([Figure 5 (b)](#figure-5)).
 
 <figure id="figure-6">
-  <img src="{{ '/assets/images/changing-world/fig6-phase-length.png' | relative_url }}" width="721" height="541" alt="Chart of representation rank against training steps per time-step (phase length), from 1200 down to 1. Rank falls from about 27 at 1200 to about 13 at 240, and a point near 10 at 1 sits just below a dashed Shuffle line near 11." style="width: 100%; max-width: 320px;">
-  <figcaption><strong>Figure 6:</strong> <em>Representation rank against the number of training steps per time-step (phase length). The dashed line marks Shuffle.</em></figcaption>
+  <img src="{{ '/assets/images/changing-world/fig6-phase-length.png' | relative_url }}" width="721" height="541" alt="Chart of representation rank against training steps per time period (phase length), from 1200 down to 1. Rank falls from about 27 at 1200 to about 13 at 240, and a point near 10 at 1 sits just below a dashed Shuffle line near 11." style="width: 100%; max-width: 320px;">
+  <figcaption><strong>Figure 6:</strong> <em>Representation rank against the number of training steps per time period (phase length). The dashed line marks Shuffle.</em></figcaption>
 </figure>
 
-To test whether interference drives this, we vary how often the model switches between time-steps. Each time-step still gets 1,200 training steps, but we split them into shorter phases and cycle through the time-steps. With shorter phases, the model switches between versions of each fact more often, so their updates conflict more before any one version is memorized. As the phases get shorter, representation rank falls toward Shuffle’s ([Figure 6](#figure-6)).
+To test whether interference drives this, we vary how often the model switches between time periods. Each time period still gets 1,200 training steps, but we split them into shorter phases and cycle through the time periods. With shorter phases, the model switches between versions of each fact more often, so their updates conflict more before any one version is memorized. As the phases get shorter, representation rank falls toward Shuffle’s ([Figure 6](#figure-6)).
 
 <figure id="figure-7">
   <div style="display: flex; flex-wrap: wrap; justify-content: center; align-items: flex-end; gap: 12px 16px;">
@@ -150,7 +150,7 @@ We find that this structure forms at the transitions. Each time training moves o
 Our results come from a simplified setting, but we hypothesize that they have the following practical implications:
 
 - **The Value of Historical Data:** Documents with outdated facts can look like a nuisance, since they make a model’s knowledge lag behind its training cutoff ([Cheng et al., 2024](https://arxiv.org/abs/2403.12958)). However, our results show that they can be valuable, since they teach a model how knowledge changes. This suggests that dropping old crawls, or deduplicating across them, to keep knowledge fresh has a cost, and that it may be worth intentionally including historical versions of facts.
-- **Controlling How Facts Are Stored:** Our results suggest that the order in which facts are presented changes how a model stores them, including whether facts that changed together are stored together. Grouping them lets an update to one carry over to the others, which is useful when we expect them to continue changing together, as with a president and their cabinet. But some facts may have changed together in the past purely by coincidence. Data ordering could give us some control over which facts are affected when we update a model. This complements architectural approaches that isolate updates, such as a separate memory for edits ([Wang et al., 2024](https://arxiv.org/abs/2405.14768)) or sparsely updated memory layers ([Lin et al., 2025](https://arxiv.org/abs/2510.15103)), but operates at the level of training data.
+- **Controlling How Facts Are Stored:** Our results suggest that the order in which facts are presented changes how a model stores them, including whether facts that changed together are stored together. This shared storage lets an update to one carry over to the others, which is useful when we expect them to continue changing together, as with a president and their cabinet. But some facts may have changed together in the past purely by coincidence. Data ordering could give us some control over which facts are affected when we update a model. This complements architectural approaches that isolate updates, such as a separate memory for edits ([Wang et al., 2024](https://arxiv.org/abs/2405.14768)) or sparsely updated memory layers ([Lin et al., 2025](https://arxiv.org/abs/2510.15103)), but operates at the level of training data.
 
 ## Future Directions
 
