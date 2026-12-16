@@ -3,7 +3,7 @@ layout: post
 title: "What Does a Model Learn from a Changing World?"
 date: 2026-12-16 00:00:00 -0500
 author: "Gaurav R. Ghosal and Aditi Raghunathan"
-categories: [research, world-models]
+categories: [research, continual-learning]
 excerpt: "Models that see facts change during training learn which facts stay constant, but the order in which they see the history decides what else they learn: chronological order teaches how each fact changes from one time to the next, while shuffled order teaches which facts change together."
 ---
 
