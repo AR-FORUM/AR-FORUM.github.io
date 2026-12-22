@@ -1,4 +1,183 @@
-<?xml version="1.0" encoding="utf-8"?><feed xmlns="http://www.w3.org/2005/Atom" ><generator uri="https://jekyllrb.com/" version="4.4.1">Jekyll</generator><link href="https://ar-forum.github.io/blog/feed.xml" rel="self" type="application/atom+xml" /><link href="https://ar-forum.github.io/blog/" rel="alternate" type="text/html" /><updated>2026-12-16T18:39:56-05:00</updated><id>https://ar-forum.github.io/blog/feed.xml</id><title type="html">AR Forum Blog</title><subtitle>The official blog of AR Forum - sharing insights, research, and updates on augmented reality technology and applications.</subtitle><entry><title type="html">What Does a Model Learn from a Changing World?</title><link href="https://ar-forum.github.io/blog/changing-world/" rel="alternate" type="text/html" title="What Does a Model Learn from a Changing World?" /><published>2026-12-16T00:00:00-05:00</published><updated>2026-12-16T00:00:00-05:00</updated><id>https://ar-forum.github.io/blog/changing-world</id><content type="html" xml:base="https://ar-forum.github.io/blog/changing-world/"><![CDATA[<p><em>This post is based on our paper, <a href="https://arxiv.org/abs/2612.10737">What Does a Model Learn from a Changing World?</a></em></p>
+<?xml version="1.0" encoding="utf-8"?><feed xmlns="http://www.w3.org/2005/Atom" ><generator uri="https://jekyllrb.com/" version="4.4.1">Jekyll</generator><link href="https://ar-forum.github.io/blog/feed.xml" rel="self" type="application/atom+xml" /><link href="https://ar-forum.github.io/blog/" rel="alternate" type="text/html" /><updated>2026-12-22T04:15:00-05:00</updated><id>https://ar-forum.github.io/blog/feed.xml</id><title type="html">AR Forum Blog</title><subtitle>The official blog of AR Forum - sharing insights, research, and updates on augmented reality technology and applications.</subtitle><entry><title type="html">How Can Post-Trained Models Continually Learn with Off-Policy Training? (Part 2: Catalyzed Finetuning)</title><link href="https://ar-forum.github.io/blog/catalyzed-finetuning/" rel="alternate" type="text/html" title="How Can Post-Trained Models Continually Learn with Off-Policy Training? (Part 2: Catalyzed Finetuning)" /><published>2026-12-22T00:00:00-05:00</published><updated>2026-12-22T00:00:00-05:00</updated><id>https://ar-forum.github.io/blog/catalyzed-finetuning</id><content type="html" xml:base="https://ar-forum.github.io/blog/catalyzed-finetuning/"><![CDATA[<p class="paper-intro">
+  Based on our paper,
+  <a href="https://arxiv.org/abs/2612.34081" target="_blank" rel="noopener noreferrer">Catalyzed Finetuning: Simulating Pretrained Models Improves Continual Learning for Post-Trained Models</a>.
+  Supplementary code: <a href="https://github.com/ChenWu98/catalyzed-finetuning" target="_blank" rel="noopener noreferrer">https://github.com/ChenWu98/catalyzed-finetuning</a>.
+</p>
+
+<p>
+  Continual learning is about learning new tasks without forgetting.
+  For post-trained reasoning models, we introduce <strong>catalyzed finetuning</strong>, a surprisingly simple method that avoids forgetting and makes them better learners: briefly finetune a copy of the post-trained model on general pretraining data, run standard finetuning on the new data, and subtract the pretraining update (so pretraining data acts only as a catalyst).
+  Across four settings, it avoids forgetting while achieving <strong>1.4&times; to 3.8&times; larger new-task gains</strong> than strong baselines, without needing a pretrained checkpoint.
+</p>
+
+<figure class="hero-figure wide-bleed">
+  <video class="anim-fig" autoplay muted loop playsinline preload="auto" poster="/blog/assets/images/catalyzed-finetuning/hero_teaser_poster.png" aria-label="Animated overview of catalyzed finetuning steps and normalized new-task gains without forgetting across Proof, Alignment, Hard math, and Science.">
+    <source src="/blog/assets/images/catalyzed-finetuning/hero_teaser.mp4" type="video/mp4" />
+    <img src="/blog/assets/images/catalyzed-finetuning/hero_teaser_poster.png" alt="Catalyzed finetuning steps and normalized new-task gains without forgetting across Proof, Alignment, Hard math, and Science." />
+  </video>
+  <figcaption>
+    <strong>Catalyzed finetuning.</strong>
+    <em>(Left)</em> We first briefly finetune a copy of \(\theta_{\mathrm{post}}\) on pretraining data to simulate a &ldquo;pretrained&rdquo; model \(\theta_{\mathrm{sim}}\), then finetune \(\theta_{\mathrm{sim}}\) on the new task to obtain \(\theta_{\text{sim-ft}}\), and transplant only the second update back to \(\theta_{\mathrm{post}}\).
+    <em>(Right)</em> Best normalized new-task gain without forgetting post-trained tasks across each method's sweep (pooling both pretraining datasets for catalyzed finetuning and replay/KL for regularized SFT; full results in <a href="#results">Section 3</a>); \(\times\) marks methods for which all settings forget.
+  </figcaption>
+</figure>
+
+<section id="method">
+  <h2>1.&nbsp;&nbsp;How catalyzed finetuning works</h2>
+  <p>
+    Given a post-trained model \(\theta_{\mathrm{post}}\), general pretraining data \(\mathcal{D}_{\mathrm{pre}}\), and new-task data \(\mathcal{D}_{\mathrm{new}}\), <strong>catalyzed finetuning</strong> takes three simple steps:
+  </p>
+  <ol>
+    <li><strong>Simulate a &ldquo;pretrained&rdquo; model:</strong> briefly finetune a copy of \(\theta_{\mathrm{post}}\) on general pretraining data \(\mathcal{D}_{\mathrm{pre}}\) (next-token prediction) to obtain the <em>simulated donor</em> \(\theta_{\mathrm{sim}}\). You do not need the model's original pretraining corpus; any general open-source pretraining data works.</li>
+    <li><strong>Finetune on the new data:</strong> run standard finetuning on \(\theta_{\mathrm{sim}}\) using \(\mathcal{D}_{\mathrm{new}}\) to obtain \(\theta_{\text{sim-ft}}\), keeping the original \(\theta_{\mathrm{post}}\) fixed.</li>
+    <li><strong>Transplant only the second update:</strong> subtract the pretraining update and apply only the new-task update back to \(\theta_{\mathrm{post}}\) with scale \(\lambda \in (0, 1]\):</li>
+  </ol>
+  <p class="formula">\[
+    \theta(\lambda) = \theta_{\mathrm{post}} + \lambda\,(\theta_{\text{sim-ft}} - \theta_{\mathrm{sim}})
+  \]</p>
+  <p>
+    Pretraining data thus acts like a catalyst in a chemical reaction: it shapes how the model learns the new task without directly entering the final parameter update.
+  </p>
+</section>
+
+<section id="why-it-works">
+  <h2>2.&nbsp;&nbsp;Why it works: avoiding forgetting while building on post-training</h2>
+  <p>
+    Why does briefly pretraining a post-trained model, and then throwing away that pretraining update, both avoid forgetting and improve new-task learning?
+    One explanation comes from the <em>implicit task-inference hypothesis</em> (<a href="https://arxiv.org/abs/2309.10105" target="_blank" rel="noopener noreferrer">Kotha et al., 2024</a>; <a href="https://arxiv.org/abs/2610.05872" target="_blank" rel="noopener noreferrer">Wu et al., 2026</a>): pretraining learns a broad prior over tasks, which post-training subsequently concentrates onto a narrower set of tasks.
+    As a result, direct SFT on \(\theta_{\mathrm{post}}\) may interpret continual learning data as supervision for existing post-training tasks, overwriting the capabilities behind them.
+  </p>
+  <p>
+    In our earlier work on <a href="/blog/grafting/">grafting</a> (<a href="https://arxiv.org/abs/2610.05872" target="_blank" rel="noopener noreferrer">Wu et al., 2026</a>), we showed that forgetting can be substantially reduced by learning the new-task update on the pretrained model \(\theta_{\mathrm{base}}\) instead and transplanting it onto \(\theta_{\mathrm{post}}\), \(\theta = \theta_{\mathrm{post}} + \lambda(\theta_{\text{base-ft}} - \theta_{\mathrm{base}})\).
+    Yet avoiding forgetting is only half the goal: continual learning after post-training should also make models <em>better learners</em> by building on what post-training has already acquired.
+    Grafting falls short here for a fundamental reason: <em>the very capabilities we seek to preserve and isolate in continual learning may also be instrumental in learning new tasks</em>.
+    For example, a model learning to generate Olympiad proofs could build on the mathematical reasoning skills acquired through post-training RL, yet in grafting these skills come into play only after new-task learning is complete.
+    Moreover, grafting requires access to \(\theta_{\mathrm{base}}\), which is increasingly unavailable even for open-weight models including
+    <a href="https://github.com/QwenLM/Qwen3.8" target="_blank" rel="noopener noreferrer">Qwen3.8</a>,
+    <a href="https://huggingface.co/moonshotai/Kimi-K3.1-Pro" target="_blank" rel="noopener noreferrer">Kimi K3.1 Pro</a>,
+    <a href="https://huggingface.co/zai-org/GLM-5.3" target="_blank" rel="noopener noreferrer">GLM-5.3</a>, and
+    <a href="https://thinkingmachines.ai/news/inkling-2-mini/" target="_blank" rel="noopener noreferrer">Inkling 2 Mini</a>.
+  </p>
+  <p>
+    Catalyzed finetuning gets both benefits by restoring a broad task prior directly on \(\theta_{\mathrm{post}}\) without discarding the post-trained initialization.
+    Even if brief pretraining degrades \(\theta_{\mathrm{sim}}\)'s direct performance on post-training tasks, starting from \(\theta_{\mathrm{post}}\) rather than \(\theta_{\mathrm{base}}\) can still preserve useful post-trained representations and keep \(\theta_{\mathrm{sim}}\) closer in parameter space to \(\theta_{\mathrm{post}}\), aiding both new-task learning and update transfer.
+    Remarkably, this outperforms grafting even when grafting has access to the actual pretrained checkpoint.
+  </p>
+
+  <figure>
+    <video class="anim-fig" autoplay muted loop playsinline preload="auto" poster="/blog/assets/images/catalyzed-finetuning/method_comparison_poster.png" aria-label="Animated side-by-side comparison of Grafting and Catalyzed Finetuning.">
+      <source src="/blog/assets/images/catalyzed-finetuning/method_comparison.mp4" type="video/mp4" />
+      <img src="/blog/assets/images/catalyzed-finetuning/method_comparison_poster.png" alt="Side-by-side comparison of Grafting and Catalyzed Finetuning." />
+    </video>
+    <figcaption>
+      <strong>Grafting vs. catalyzed finetuning.</strong>
+      <strong>Grafting</strong> learns the new-task update on the released pretrained model \(\theta_{\mathrm{base}}\) and transplants it to \(\theta_{\mathrm{post}}\).
+      <strong>Catalyzed finetuning</strong> instead briefly finetunes a copy of \(\theta_{\mathrm{post}}\) on general pretraining data to form \(\theta_{\mathrm{sim}}\), learns the new task on \(\theta_{\mathrm{sim}}\), and transplants only the second update back to \(\theta_{\mathrm{post}}\).
+    </figcaption>
+  </figure>
+</section>
+
+<section id="results">
+  <h2>3.&nbsp;&nbsp;Experiments and results</h2>
+  <ul>
+    <li><strong>Models:</strong> post-trained reasoning models in thinking mode (Qwen3-4B-Thinking-2507 and Qwen3-1.7B).</li>
+    <li><strong>New tasks:</strong> (1) <strong>Olympiad proof generation</strong> (FineProofs-SFT, evaluated on IMO-ProofBench), (2) <strong>alignment</strong> (installing animal-welfare beliefs via synthetic documents, following <a href="https://arxiv.org/abs/2610.00767" target="_blank" rel="noopener noreferrer">Nutter et al., 2026</a>), (3) <strong>hard math</strong> (mined competition problems), and (4) <strong>science reasoning</strong> (Mixture-of-Thoughts). These span three reasoning tasks that can build on post-trained reasoning skills plus an alignment task that installs a behavioral preference.</li>
+    <li><strong>Old-task retention:</strong> AIME 2025 accuracy across all four settings.</li>
+    <li><strong>Methods:</strong> catalyzed finetuning using 300M tokens of FineWeb-Edu or DCLM-Baseline, compared against <a href="https://arxiv.org/abs/2610.05872" target="_blank" rel="noopener noreferrer">grafting</a> from the actual pretrained checkpoint as well as SFT with carefully tuned model merging, math replay, and KL regularization.</li>
+  </ul>
+
+  <figure class="wide-bleed">
+    <video class="anim-fig" autoplay muted loop playsinline preload="auto" poster="/blog/assets/images/catalyzed-finetuning/main_tasks_poster.png" aria-label="Animated Pareto frontiers of AIME 2025 versus new-task performance across Proof, Alignment, Hard math, and Science for baselines, grafting, and catalyzed finetuning.">
+      <source src="/blog/assets/images/catalyzed-finetuning/main_tasks.mp4" type="video/mp4" />
+      <img src="/blog/assets/images/catalyzed-finetuning/main_tasks_poster.png" alt="Pareto frontiers of AIME 2025 versus new-task performance across Proof, Alignment, Hard math, and Science for catalyzed finetuning and baselines." />
+    </video>
+    <figcaption>
+      <strong>Catalyzed finetuning improves both new-task and old-task performance.</strong>
+      Curves reveal SFT baselines (merging, replay, KL), then grafting, then catalyzed finetuning across each method's hyperparameter sweep; stars mark the unmodified post-trained models (very low-performing points are omitted for readability).
+    </figcaption>
+  </figure>
+
+  <p>
+    <strong>Fixing grafting's failure mode.</strong>
+    On Olympiad proof generation, grafting from the released pretrained model makes little progress on proofs while substantially degrading AIME 2025, falling behind even SFT with model merging.
+    Catalyzed finetuning outperforms both, showing that effective finetuning for writing correct proofs can benefit from post-trained capabilities such as mathematical reasoning.
+  </p>
+  <p>
+    <strong>Stronger learning without forgetting.</strong>
+    Across all four settings, catalyzed finetuning yields models that outperform the unmodified post-trained model on <em>both</em> the new task and AIME 2025.
+    Compared with the baselines, its main advantage is stronger new-task learning (moving the frontier up rather than right) while also shifting the frontier noticeably right on hard math.
+    In most cases except proof generation, grafting already mitigates forgetting via \(\theta_{\mathrm{base}}\)'s broad task prior, yet learns less of the new task because \(\theta_{\mathrm{base}}\) lacks post-trained capabilities and sits farther from \(\theta_{\mathrm{post}}\).
+    By restoring the pretraining prior directly from \(\theta_{\mathrm{post}}\), catalyzed finetuning preserves this low-forgetting behavior while extending the frontier upward, achieving <strong>1.4&times; to 3.8&times; larger new-task gains without harming post-trained tasks</strong>.
+  </p>
+</section>
+
+<section id="pretraining-lr">
+  <h2>4.&nbsp;&nbsp;How much pretraining?</h2>
+  <p>
+    Restoring the pretraining prior reduces interference with existing capabilities, but too much pretraining can also weaken the very capabilities that help learn the new task.
+    If post-trained reasoning skills actively help new-task learning, then tasks that rely heavily on those skills should favor a <em>lower</em> pretraining learning rate than tasks that do not.
+    Comparing proof generation and alignment on the exact same post-trained model (Qwen3-4B-Thinking-2507, 300M FineWeb-Edu tokens) confirms this: <strong>proof generation</strong> favors lower and middle pretraining learning rates (preserving more post-trained math reasoning), whereas <strong>alignment</strong> favors higher learning rates (stronger pretraining prior).
+  </p>
+
+  <figure class="wide-two">
+    <img src="/blog/assets/images/catalyzed-finetuning/proof_rates_grouped.png" alt="Grouped pretraining-data learning rates on FineWeb-Edu and SFT with merging at zero learning rate for Proof and Alignment using the same Qwen3-4B-Thinking-2507 model." />
+    <figcaption>
+      <strong>The optimal pretraining-data learning rate flips across tasks, even for the same post-trained model.</strong>
+      Curves show frontiers for each learning-rate group on 300M FineWeb-Edu tokens alongside SFT with merging (0 LR).
+      Lower and middle learning rates give stronger proof frontiers, whereas higher learning rates give stronger alignment frontiers.
+    </figcaption>
+  </figure>
+</section>
+
+<section id="takeaways">
+  <h2>5.&nbsp;&nbsp;Takeaways</h2>
+  <ul>
+    <li><strong>Continual learning needs both retention and better learning.</strong> Avoiding forgetting is only half the goal; post-trained reasoning models should also build on what post-training already acquired to learn new tasks more effectively.</li>
+    <li><strong>Pretraining data can act as a catalyst.</strong> Briefly finetuning a copy of the post-trained model on any general open-source pretraining data, learning the new task on that copy, and subtracting the pretraining update avoids forgetting and delivers <strong>1.4&times; to 3.8&times; larger new-task gains</strong> across four diverse settings, without needing a released base checkpoint.</li>
+    <li><strong>The right amount of catalysis depends on the task.</strong> Tasks that draw heavily on post-trained reasoning (like Olympiad proofs) favor smaller pretraining learning rates, while tasks that rely less on it (like installing new behavioral preferences) favor larger ones.</li>
+  </ul>
+  <p>
+    We hope catalyzed finetuning is a useful step toward post-trained models that continually learn without forgetting.
+    Try it on your own setting using our <a href="https://github.com/ChenWu98/catalyzed-finetuning" target="_blank" rel="noopener noreferrer">code</a>, and see the <a href="https://arxiv.org/abs/2612.34081" target="_blank" rel="noopener noreferrer">paper</a> for full ablations on pretraining data choices, sequential finetuning controls, and parameter sharpness.
+  </p>
+</section>
+
+<footer class="paper-footer" id="paper-resources">
+  <p class="bibtex-label">BibTeX</p>
+  <pre class="bibtex">@article{wu2026catalyzed,
+  title   = {Catalyzed Finetuning: Simulating Pretrained Models Improves Continual Learning for Post-Trained Models},
+  author  = {Wu, Chen Henry and Chavan, Arnav and Raghunathan, Aditi},
+  journal = {arXiv preprint arXiv:2612.34081},
+  year    = {2026}
+}</pre>
+</footer>
+
+<script>
+(function () {
+  const videos = document.querySelectorAll('video.anim-fig');
+  videos.forEach((v) => {
+    v.muted = true;
+    v.loop = true;
+    v.play().catch(() => {});
+  });
+  if ('IntersectionObserver' in window) {
+    const seen = new WeakSet();
+    const io = new IntersectionObserver((entries) => {
+      entries.forEach((entry) => {
+        const v = entry.target;
+        if (entry.isIntersecting) {
+          if (!seen.has(v)) {
+            seen.add(v);
+            if (v.readyState > 0) v.currentTime = 0;
+          }
+          v.play().catch(() => {});
+        }
+      });
+    }, { threshold: 0.2 });
+    videos.forEach((v) => io.observe(v));
+  }
+})();
+</script>]]></content><author><name>Chen Henry Wu, Arnav Chavan, and Aditi Raghunathan</name></author><category term="research" /><category term="continual-learning" /><summary type="html"><![CDATA[Beyond avoiding forgetting, how can we make post-trained reasoning models better learners? Briefly pretraining a copy of the post-trained model as a catalyst avoids forgetting while delivering 1.4x to 3.8x larger new-task gains without needing a pretrained checkpoint.]]></summary></entry><entry><title type="html">What Does a Model Learn from a Changing World?</title><link href="https://ar-forum.github.io/blog/changing-world/" rel="alternate" type="text/html" title="What Does a Model Learn from a Changing World?" /><published>2026-12-16T00:00:00-05:00</published><updated>2026-12-16T00:00:00-05:00</updated><id>https://ar-forum.github.io/blog/changing-world</id><content type="html" xml:base="https://ar-forum.github.io/blog/changing-world/"><![CDATA[<p><em>This post is based on our paper, <a href="https://arxiv.org/abs/2612.10737">What Does a Model Learn from a Changing World?</a></em></p>
 
 <p>When people learn that a fact has changed, they have common sense about how the change affects other facts. If a new president takes office, we expect a new cabinet, most likely drawn from the president’s party, but the country’s capital to stay the same. This sense comes from experiencing change in the past, and it controls how we update our other beliefs when facts change in the future. Language models can also observe how facts changed in the past, since their training data includes documents written at different times. Different versions of a fact often sit in separate documents, so a model can only see a change by connecting them. Do language models pick up the same common sense by observing change?</p>
 
@@ -159,7 +338,7 @@
 
 <h2 id="future-directions">Future Directions</h2>
 
-<p>Beyond updating models, learning the dynamics of how facts change is relevant for predicting the future. World models learned in context already support this: in prior work, each trajectory, such as an Othello game (<a href="https://arxiv.org/abs/2210.13382">Li et al., 2023</a>) or a taxi ride (<a href="https://arxiv.org/abs/2406.03689">Vafa et al., 2024</a>), appears in a single context, so the learned world model can be rolled out by predicting what comes next. In language model pretraining, however, historical versions of facts often appear in separate documents and are presented in different contexts, as in our setting. Our results suggest that models can recover dynamics across contexts, but these dynamics appear to live <em>in update space</em>: they change how the model responds to gradient updates, and it is unclear whether the model can use them to predict how facts will change. An open question is whether a model can turn what it learns across contexts into predictions, which would let it forecast from evidence scattered across documents rather than relying on training data that lays the dynamics out in a single context.</p>]]></content><author><name>Gaurav R. Ghosal and Aditi Raghunathan</name></author><category term="research" /><category term="continual-learning" /><summary type="html"><![CDATA[Models that see facts change during training learn which facts stay constant, but the order in which they see the history decides what else they learn: chronological order teaches how each fact changes from one time to the next, while shuffled order teaches which facts change together.]]></summary></entry><entry><title type="html">How Can Post-Trained Models Continually Learn with Off-Policy Training?</title><link href="https://ar-forum.github.io/blog/grafting/" rel="alternate" type="text/html" title="How Can Post-Trained Models Continually Learn with Off-Policy Training?" /><published>2026-11-02T00:00:00-05:00</published><updated>2026-11-02T00:00:00-05:00</updated><id>https://ar-forum.github.io/blog/grafting</id><content type="html" xml:base="https://ar-forum.github.io/blog/grafting/"><![CDATA[<p class="paper-intro">
+<p>Beyond updating models, learning the dynamics of how facts change is relevant for predicting the future. World models learned in context already support this: in prior work, each trajectory, such as an Othello game (<a href="https://arxiv.org/abs/2210.13382">Li et al., 2023</a>) or a taxi ride (<a href="https://arxiv.org/abs/2406.03689">Vafa et al., 2024</a>), appears in a single context, so the learned world model can be rolled out by predicting what comes next. In language model pretraining, however, historical versions of facts often appear in separate documents and are presented in different contexts, as in our setting. Our results suggest that models can recover dynamics across contexts, but these dynamics appear to live <em>in update space</em>: they change how the model responds to gradient updates, and it is unclear whether the model can use them to predict how facts will change. An open question is whether a model can turn what it learns across contexts into predictions, which would let it forecast from evidence scattered across documents rather than relying on training data that lays the dynamics out in a single context.</p>]]></content><author><name>Gaurav R. Ghosal and Aditi Raghunathan</name></author><category term="research" /><category term="continual-learning" /><summary type="html"><![CDATA[Models that see facts change during training learn which facts stay constant, but the order in which they see the history decides what else they learn: chronological order teaches how each fact changes from one time to the next, while shuffled order teaches which facts change together.]]></summary></entry><entry><title type="html">How Can Post-Trained Models Continually Learn with Off-Policy Training? (Part 1: Grafting)</title><link href="https://ar-forum.github.io/blog/grafting/" rel="alternate" type="text/html" title="How Can Post-Trained Models Continually Learn with Off-Policy Training? (Part 1: Grafting)" /><published>2026-11-02T00:00:00-05:00</published><updated>2026-11-02T00:00:00-05:00</updated><id>https://ar-forum.github.io/blog/grafting</id><content type="html" xml:base="https://ar-forum.github.io/blog/grafting/"><![CDATA[<p class="paper-intro">
     Based on our paper,
     <a href="https://arxiv.org/abs/2610.05872" target="_blank" rel="noopener noreferrer">Off-Policy Merging Beats On-Policy Self-Distillation for Continual Learning</a>.
     Supplementary code: <a href="https://github.com/ar-forum/grafting" target="_blank" rel="noopener noreferrer">https://github.com/ar-forum/grafting</a>.

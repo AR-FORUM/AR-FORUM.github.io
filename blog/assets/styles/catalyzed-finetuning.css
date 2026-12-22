@@ -1,0 +1,60 @@
+/* Catalyzed Finetuning article additions, extending grafting.css. */
+.grafting-post .post-content li { text-align: left; }
+
+.grafting-post .post-content figure video {
+  display: block;
+  width: 100%;
+  height: auto;
+  margin: 0 auto 15px auto;
+  border-radius: 6px;
+  background: #ffffff;
+}
+
+.grafting-post .post-content figure.wide-two {
+  max-width: 93%;
+  margin-left: auto;
+  margin-right: auto;
+}
+
+.grafting-post .post-content figure.hero-figure {
+  margin: 1.8rem 0 2.6rem;
+}
+
+@media (min-width: 920px) {
+  .grafting-post .post-content figure.wide-bleed {
+    width: 860px;
+    margin-left: 50%;
+    transform: translateX(-50%);
+  }
+  .grafting-post .post-content figure.wide-bleed figcaption {
+    max-width: 700px;
+    margin-left: auto;
+    margin-right: auto;
+  }
+}
+
+.grafting-post .bibtex-label {
+  margin: 0 0 0.45rem;
+  font-size: 0.9em;
+  font-weight: 600;
+  color: #222;
+}
+
+.grafting-post pre.bibtex {
+  margin: 0;
+  padding: 0.85rem 1rem;
+  background: #f6f6f8;
+  border: 1px solid #e5e5ea;
+  border-radius: 4px;
+  font-family: ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
+  font-size: 13px;
+  line-height: 1.5;
+  color: #1c1c1e;
+  text-align: left;
+  overflow-x: auto;
+  white-space: pre;
+}
+
+@media (max-width: 600px) {
+  .grafting-post .post-content figure.wide-two { max-width: 100%; }
+}
