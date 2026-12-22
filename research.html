@@ -33,7 +33,7 @@
           <p><strong>Pre-training for post-training.</strong> Minimizing pre-training loss can trigger <a href="https://arxiv.org/abs/2503.19206">catastrophic overtraining</a> and downstream brittleness; better optimization (<a href="https://arxiv.org/abs/2605.02105">SAM</a>, <a href="https://arxiv.org/abs/2611.03633">AdamW vs. Muon</a>) preserves adaptability for stronger post-trained models.</p>
         </li>
         <li>
-          <p><strong>Continual learning without forgetting (<a href="https://arxiv.org/pdf/2610.05872">Grafting</a>).</strong> Off-policy learning <em>can</em> beat on-policy self-distillation by learning updates on an earlier, more adaptable donor checkpoint and transplanting them via regularized merging.</p>
+          <p><strong>Continual learning on post-trained models.</strong> Off-policy learning <em>can</em> avoid forgetting by transplanting updates learned on a pretrained checkpoint (<a href="https://arxiv.org/abs/2610.05872">Grafting</a>); briefly pretraining the post-trained model as a catalyst (<a href="https://arxiv.org/abs/2612.34081">Catalyzed Finetuning</a>) removes the need for an earlier checkpoint and unlocks much stronger new-task learning.</p>
         </li>
         <li>
           <p><strong>Safety frameworks.</strong> We surface hidden risks: reward hacking (<a href="https://arxiv.org/abs/2510.20270">ImpossibleBench</a>), unacknowledged <a href="https://transluce.org/user-awareness">user awareness</a>, and unusual trajectories for human review (<a href="https://arxiv.org/abs/2604.11072">Hodoscope</a>). We also develop training methods to disentangle reward hacking from true capability.</p>
