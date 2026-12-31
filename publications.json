@@ -2,6 +2,21 @@
 "preprints": [],
     "publications": [
       {
+      "title": "What Does a Model Learn from a Changing World?",
+      "url": "https://arxiv.org/abs/2612.10737",
+      "authors": [
+        "Gaurav R. Ghosal",
+        "Aditi Raghunathan"
+      ],
+      "venue": "ICLR",
+      "awards": [],
+      "year": "2027",
+      "code": "",
+      "enabled": true,
+      "abstract": "Many of the facts that a model memorizes change over time, and how they change often has predictable regularities: some facts stay constant (persistence), some evolve in a fixed sequence (succession), and some change together (co-movement). We refer to the set of regularities a model preserves under future updates as its factual world model and study how observing facts change during training influences it. Through controlled experiments, we find that all models that observe facts change learn persistence, preserving more of their constant facts through an update than a model that sees no change. However, the order in which they observe changing facts determines which of the other regularities they learn. When facts are observed in chronological order, the model learns which answer comes next (succession), but an update to one fact spreads little to the facts that change with it. When the same facts are shuffled, as in standard pretraining, the model instead learns which facts change together (co-movement), so an update to one fact spreads to the others in its group. We show that these two factual world models reflect individual versus shared storage of facts. Our findings indicate that models can learn how facts change during pretraining, suggesting that pretraining-time interventions could make models easier to edit."
+      },
+
+      {
       "title": "Is Persona Generalization Predictable?",
       "url": "https://arxiv.org/abs/2611.12864",
       "authors": [
@@ -10,12 +25,65 @@
         "Aditi Raghunathan",
         "Jacob Mitchell Springer"
       ],
+      "venue": "ICLR",
+      "awards": [],
+      "year": "2027",
+      "code": "",
+      "enabled": true,
+      "abstract": "Persona generalization occurs when fine-tuning a language model in one domain induces behavioral changes in others -- for example, the broadly unsafe behavior observed in emergent misalignment. We discover a surprising \"on-the-line\" phenomenon in persona generalization: in-domain and out-of-domain persona rates across various fine-tuning hyperparameters follow an approximately probit-linear relationship, and the specific probit-linear relationship is surprisingly shared even across model families and model sizes, including Qwen and Llama. Training choices that leave the set of trainable parameters unchanged, such as learning rate, weight decay, and training duration, largely move models along the same line, reducing transfer mainly by weakening in-domain learning. Changing which layers are fine-tuned, however, can change the slope. For unsafe behavior, fine-tuning only later layers yields shallower slopes, retaining strong in-domain learning while reducing out-of-domain misalignment. This \"on-the-line\" phenomenon unifies unexpected, isolated observations of persona generalization within a quantitative framework for predicting and controlling behavioral transfer."
+      },
+
+      {
+      "title": "Pretraining Data Scale Reverses the Muon-AdamW Fine-Tuning Gap",
+      "url": "https://arxiv.org/abs/2611.03633",
+      "authors": [
+        "Catherine Li",
+        "Jingchu Gai",
+        "Andrej Risteski",
+        "Jacob Mitchell Springer",
+        "Aditi Raghunathan"
+      ],
+      "venue": "ICLR",
+      "awards": ["Oral at MOSS Workshop at COLM 2026"],
+      "year": "2027",
+      "code": "",
+      "enabled": true,
+      "abstract": "Muon has recently emerged as a promising optimizer for pretraining large language models, offering a speedup over AdamW in minimizing pretraining loss. However, it remains unclear whether Muon's advantage persists after fine-tuning. In this paper, we study the downstream behavior of Muon and AdamW and uncover a surprising trend: beyond a sufficiently large pretraining data budget, AdamW outperforms Muon after fine-tuning. Moreover, as model size increases, AdamW overtakes Muon at progressively smaller pretraining token-parameter ratios. To explain this reversal, we view fine-tuning as a perturbation of the outputs and introduce the margin-to-spread ratio, which measures how far the correct logit lies above the wrong ones relative to how widely the wrong logits are spread. In language models, Muon has the larger margin-to-spread ratio at small data budgets and AdamW at large ones, mirroring the fine-tuning trend. In a linear associative memory, we prove that after one update the margin-to-spread ratio of gradient descent gains on that of Muon as the data budget grows, and simulations show that this trend persists after extended training."
+      },
+
+      {
+      "title": "User Awareness in Frontier Models: Who's Asking Shifts What Models Say",
+      "url": "https://openreview.net/pdf?id=Ga5ICrf1fi",
+      "authors": [
+        "Ziqian Zhong",
+        "Aditi Raghunathan",
+        "Cassidy Laidlaw",
+        "Jacob Steinhardt"
+      ],
+      "venue": "ICLR",
+      "awards": [],
+      "year": "2027",
+      "code": "",
+      "website": "https://transluce.org/user-awareness",
+      "enabled": true,
+      "abstract": "Modern AI assistants often know who they are talking to. Claude Code, for example, places the user’s e-mail address directly in the model’s context. We call such awareness of user identity user awareness and show that it shifts model behavior. When the inferred user is a specific, recognized AI researcher or is affiliated with certain AI organizations, frontier models including Claude Sonnet 5 can report lower confidence about their own behavior, be less suspicious of potentially harmful requests, and reason more often. These effects vary across models and individuals, with the strongest effects we see appearing for researchers involved in AI safety or alignment such as Amanda Askell and Ryan Greenblatt. Models rarely acknowledge these effects in their reasoning, making them hard to detect by monitoring reasoning alone."
+      },
+
+      {
+      "title": "Catalyzed Finetuning: Simulating Pretrained Models Improves Continual Learning for Post-Trained Models",
+      "url": "https://arxiv.org/abs/2612.34081",
+      "authors": [
+        "Chen Henry Wu",
+        "Arnav Chavan",
+        "Aditi Raghunathan"
+      ],
       "venue": "arXiv",
       "awards": [],
       "year": "2026",
-      "code": "",
+      "code": "https://github.com/ChenWu98/catalyzed-finetuning",
+      "website": "https://ar-forum.github.io/catalyzed-finetuning-web/",
       "enabled": true,
-      "abstract": ""
+      "abstract": "A critical challenge in continual learning after post-training is forgetting the post-trained capabilities. We introduce catalyzed finetuning, a simple continual learning method for post-trained models. We first finetune a copy of the post-trained model $\\theta_{\\text{post}}$ on pretraining data to simulate a \"pretrained\" model $\\theta_{\\text{sim}}$, then finetune $\\theta_{\\text{sim}}$ on the new data to get $\\theta_{\\text{sim-ft}}$, and finally transplant only the second update back to $\\theta_{\\text{post}}$, i.e., $\\theta=\\theta_{\\text{post}}+\\lambda(\\theta_{\\text{sim-ft}}-\\theta_{\\text{sim}})$. Pretraining data only shapes how the new task finetuning learns, without directly writing into the updates, which acts like a catalyst. We show the efficacy of catalyzed finetuning on four continual learning tasks, including three reasoning tasks (proof generation, hard math, and science reasoning) and one alignment task (installing model beliefs). Catalyzed finetuning substantially improves the Pareto frontier over strong baselines (model merging, replay, and KL regularization) as well as grafting (Wu et al., 2026), which shares the mathematical form with our method but requires an actual pretrained model. Compared to the strongest baseline on each task, catalyzed finetuning achieves 1.4$\\times$ to 3.8$\\times$ larger new-task gains without harming post-trained tasks. Beyond avoiding forgetting, which our method largely prevents, our results show that continual learning after post-training requires learning new tasks more effectively by building on post-trained capabilities. Therefore, our work offers a new angle for understanding and improving finetunability of post-trained models."
       },
 
       {
@@ -70,24 +138,6 @@
       "awards": [],
       "year": "2026",
       "code": "https://github.com/david3684/flm",
-      "enabled": true,
-      "abstract": ""
-      },
-
-      {
-      "title": "Pretraining Data Scale Reverses the Muon-AdamW Fine-Tuning Gap",
-      "url": "https://arxiv.org/abs/2611.03633",
-      "authors": [
-        "Catherine Li",
-        "Jingchu Gai",
-        "Andrej Risteski",
-        "Jacob Mitchell Springer",
-        "Aditi Raghunathan"
-      ],
-      "venue": "MOSS Workshop at COLM",
-      "awards": ["Oral at MOSS Workshop at COLM 2026"],
-      "year": "2026",
-      "code": "",
       "enabled": true,
       "abstract": ""
       },
